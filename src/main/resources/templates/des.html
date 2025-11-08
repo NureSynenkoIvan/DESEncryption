@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DES Encryption Demo</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom font for a modern feel */
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen p-4 sm:p-8">
+<div class="max-w-4xl mx-auto bg-white shadow-2xl rounded-xl p-6 md:p-10">
+
+    <header class="text-center mb-10 border-b pb-4">
+        <h1 class="text-4xl font-extrabold text-blue-700">DES Encryption Demonstration</h1>
+        <p class="mt-2 text-lg text-gray-500">End-to-end check of your DES implementation with padding.</p>
+    </header>
+
+    <!-- Error Display -->
+    <div th:if="${error}" class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg mb-6" role="alert">
+        <p class="font-bold">Error Encountered</p>
+        <p th:text="${error}" class="text-sm"></p>
+    </div>
+
+    <form th:action="@{/process}" method="post" class="space-y-6">
+        <!-- Key Input -->
+        <div class="space-y-2">
+            <label for="key" class="block text-sm font-medium text-gray-700">Encryption Key (Must be a String)</label>
+            <input type="text" id="key" name="key" th:value="${key}" required
+                   class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition duration-150 ease-in-out">
+            <p class="text-xs text-gray-500">This key is hashed to create the 64-bit DES key.</p>
+        </div>
+
+        <!-- Plaintext Input -->
+        <div class="space-y-2">
+            <label for="text" class="block text-sm font-medium text-gray-700">Plaintext to Encrypt</label>
+            <textarea id="text" name="text" rows="4" required
+                      class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition duration-150 ease-in-out" th:text="${plaintext}"></textarea>
+            <p class="text-xs text-gray-500">Try text that is not a multiple of 8 bytes to test padding (e.g., "Hello World").</p>
+        </div>
+
+        <!-- Submit Button -->
+        <div>
+            <button type="submit"
+                    class="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-lg text-lg font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-150 ease-in-out transform hover:scale-[1.01]">
+                Encrypt & Decrypt
+            </button>
+        </div>
+    </form>
+
+    <!-- Results Section -->
+    <section th:if="${ciphertext.length() > 0}" class="mt-10 pt-8 border-t border-gray-200 space-y-6">
+        <h2 class="text-2xl font-semibold text-gray-800">Results</h2>
+
+        <!-- Ciphertext Output -->
+        <div class="bg-gray-100 p-4 rounded-lg shadow-inner">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Ciphertext (Base64 Encoded)</label>
+            <code th:text="${ciphertext}" class="block break-all text-sm text-green-700"></code>
+            <p class="text-xs text-gray-500 mt-2">The encrypted binary data is represented here as a Base64 string for safe transmission.</p>
+        </div>
+
+        <!-- Decrypted Text Output -->
+        <div class="bg-blue-50 p-4 rounded-lg border border-blue-200 shadow-md">
+            <label class="block text-sm font-medium text-blue-700 mb-1">Decrypted Text</label>
+            <p th:text="${decryptedText}" class="text-lg font-bold text-blue-900"></p>
+            <p class="text-xs text-gray-500 mt-2">This should exactly match the original plaintext, confirming the round-trip works.</p>
+        </div>
+    </section>
+
+</div>
+</body>
+</html>
