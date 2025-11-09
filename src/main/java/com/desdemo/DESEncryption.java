@@ -1,8 +1,10 @@
 package com.desdemo;
 
 import java.util.Arrays;
+import java.util.logging.Logger;
 
 public class DESEncryption {
+    private static Logger log = Logger.getLogger(DESEncryption.class.getName());
 
     private final static int NUMBER_OF_ROUNDS = 16;
 
@@ -252,12 +254,56 @@ public class DESEncryption {
 
             previousLeft = left;
             previousRight = right;
+
+            double entropyMin = calculateEntropyMin(left, right);
+            double entropyMax = calculateEntropyMax(left, right);
+            log.info("Step " + (i + 1) + " Min Entropy: " + entropyMin + ", Max entropy: " + entropyMax);
         }
 
-
-        //final permuatation
         input = finalPermutation(input);
+
         return input;
+    }
+
+    private double calculateEntropyMin(byte[] left, byte[] right) {
+        double counter = 0;
+        for (int i = 0; i < left.length; i++) {
+            counter += countSetBits(left[i]);
+            counter += countSetBits(right[i]);
+        }
+
+        return counter / 64.0;
+    }
+
+    private int countSetBits(byte b) {
+        int count = 0;
+        String bitString = Integer.toBinaryString(b & 0xFF);
+        for (int i = 0; i < bitString.length(); i++) {
+            if (bitString.charAt(i) == '1') {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    private double calculateEntropyMax(byte[] left, byte[] right) {
+        double probabilityOf1 = calculateEntropyMin(left, right);
+        double probabilityOf0 = 1 - probabilityOf1;
+        double[] probabilities = new double[]{probabilityOf0, probabilityOf1};
+
+        double result = 0;
+        for (double probability : probabilities) {
+            result += entropyFormula(probability);
+        }
+        return result * (-1.0);
+    }
+
+    private double entropyFormula(double probability) {
+        return probability * log2(probability);
+    }
+
+    private double log2(double x) {
+        return Math.log(x) / Math.log(2);
     }
 
     private byte[] xor(byte[] x, byte[] y) {
